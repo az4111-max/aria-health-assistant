@@ -1,7 +1,7 @@
 // Cloudflare Worker: relays Aria's chat to Google Gemini. The API key never reaches the browser.
 // Settings > Variables and Secrets:
 //   GEMINI_API_KEY (Secret, required)   a Google AI Studio API key
-//   GEMINI_MODEL   (Text, optional)     defaults to gemini-2.5-flash
+//   GEMINI_MODEL   (Text, optional)     defaults to gemini-3.5-flash-lite
 const ALLOWED = ['https://az4111-max.github.io'];
 const hits = new Map(); const LIMIT = 40, WINDOW_MS = 3600000;
 
@@ -42,7 +42,7 @@ export default {
     try {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
         method: 'POST', headers,
-        body: JSON.stringify({ model: env.GEMINI_MODEL || 'gemini-2.5-flash', max_tokens: 6000,
+        body: JSON.stringify({ model: env.GEMINI_MODEL || 'gemini-3.5-flash-lite', max_tokens: 6000,
           messages: [{ role: 'system', content: 'Reply with a single JSON object only, no prose and no code fences.' },
             ...messages.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content) }))] })
       });
