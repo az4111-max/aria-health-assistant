@@ -185,12 +185,12 @@ button:focus{outline:none}button:focus-visible,a:focus-visible,[tabindex]:focus-
 <script>
 /* Outside claude.ai: route Aria's AI calls to a Cloudflare Worker relay (Google Gemini). The API key stays on the server. */
 const ARIA_API='https://aria-relay.az4111.workers.dev';
-if(!window.claude)window.claude={use:async function(){
+if(!window.claude){window.ARIA_LABEL='Gemini-powered';window.claude={use:async function(){
  try{const h=await fetch(ARIA_API,{method:'GET'});if(!h.ok)return null;const j=await h.json();if(!j.ready)return null}catch(e){return null}
  return{json:async function(messages){
   const r=await fetch(ARIA_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:messages})});
   if(!r.ok)throw{code:'upstream_error'};
-  const j=await r.json();if(!j||typeof j!=='object')throw{code:'invalid_json'};return j}}}};
+  const j=await r.json();if(!j||typeof j!=='object')throw{code:'invalid_json'};return j}}}}};
 </script>
 <script>
 const $=s=>document.querySelector(s);
@@ -493,7 +493,7 @@ const IMPL=/\b(12[1-9]|1[3-9]\d|[2-9]\d\d)(\.\d)?\s*(°|degrees?|deg\b|f\b)|\b(4
 const RECHECK='That reading is above 120 °F (49 °C), which isn’t possible for a living person, so it may be a thermometer or typing error. Please check your thermometer and tell me the number again. A true reading of 103 °F (39.5 °C) or higher would be urgent.';
 /* ---------- CLAUDE-POWERED MODE (falls back to the scripted flow) ---------- */
 const AI_TIER='quick';
-async function initAI(){if(T.on){S.aiMode=false;$('#mode').textContent='Walkthrough · scripted';return}if(S.sample===undefined){S.sample=null;try{if(window.claude&&claude.use)S.sample=await Promise.race([claude.use('sample'),wait(6000).then(()=>null)])}catch(e){}}S.aiMode=!!S.sample;const m=$('#mode');if(m)m.textContent=S.aiMode?'Claude-powered':'Standard mode'}
+async function initAI(){if(T.on){S.aiMode=false;$('#mode').textContent='Walkthrough · scripted';return}if(S.sample===undefined){S.sample=null;try{if(window.claude&&claude.use)S.sample=await Promise.race([claude.use('sample'),wait(6000).then(()=>null)])}catch(e){}}S.aiMode=!!S.sample;const m=$('#mode');if(m)m.textContent=S.aiMode?(window.ARIA_LABEL||'Claude-powered'):'Standard mode'}
 const AIRULES=()=>`You are Aria, a fictional AI health assistant in the year 2030, inside a symptom-checker app. Personality: serious and a little caring, concise, plain language. You are a convenience tool, not a physician. The app already said so and already confirmed the user's age, sex at birth and history, so do not repeat that.
 Every turn, reply with ONE JSON object only (no markdown, no text outside it) with these keys: reply (string), choices (array of strings), symptoms (array of {id, status} where status is yes, no or unknown), conditions (array of {name, confidence 0-100, supports[], against[], unknown[]}), redFlag (null or {name, why}), ready (boolean), infoGathered (number 0-100), results (array of {name, confidence, description, treatment[], matching[], notExplained[]}).
 Rules:

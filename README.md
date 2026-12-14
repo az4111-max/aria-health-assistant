@@ -13,7 +13,7 @@ Aria is a simulated health assistant that tests a *trust protocol*: no sycophanc
 - Step-by-step demo scripts that reach the match results: [`demo-scripts.md`](demo-scripts.md).
 
 ## Modes
-- **AI mode:** open-ended chat powered by Google Gemini 2.5 Flash, through a small Cloudflare Worker relay (`cloudflare/worker.js`). The API key lives only in the Worker, never in the page.
+- **AI mode:** open-ended chat powered by Google Gemini (gemini-3.5-flash-lite), through a small Cloudflare Worker relay (`cloudflare/worker.js`). The API key lives only in the Worker, never in the page.
 - **Standard mode:** a scripted, rule-based questionnaire. Aria falls back to it automatically if the AI service is unavailable.
 
 ## Run your own copy
