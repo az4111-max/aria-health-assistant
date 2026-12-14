@@ -8,20 +8,21 @@ Aria is a simulated health assistant that tests a *trust protocol*: no sycophanc
 > This is a student design prototype. It is **not medical advice** and must not be used for real health decisions. The 911 call and texts are simulated.
 
 ## Try it
-- **Live app:** see the link in the repository's About section.
+- **Live app:** https://az4111-max.github.io/aria-health-assistant/
 - Two test users are built in: **Alex** (default) and **Alex 2.0** (asthma, breathing strain on wearables), under *Settings → Test user*.
 - Step-by-step demo scripts that reach the match results: [`demo-scripts.md`](demo-scripts.md).
 
 ## Modes
-- **AI mode:** open-ended chat through NYU's Portkey AI gateway (`/api/chat`). The API key lives only on the server.
+- **AI mode:** open-ended chat powered by Google Gemini 2.5 Flash, through a small Cloudflare Worker relay (`cloudflare/worker.js`). The API key lives only in the Worker, never in the page.
 - **Standard mode:** a scripted, rule-based questionnaire. Aria falls back to it automatically if the AI service is unavailable.
 
 ## Run your own copy
-1. Import this repo into [Vercel](https://vercel.com) (no build settings needed).
-2. In *Settings → Environment Variables*, set `PORTKEY_API_KEY` and `PORTKEY_MODEL` (a model slug from your Portkey Model Catalog, e.g. `@openai/gpt-4o-mini`). `PORTKEY_CONFIG` is optional.
-3. Redeploy.
+1. Fork this repo and enable GitHub Pages (Settings → Pages → Deploy from branch `main`, root).
+2. Create a Cloudflare Worker, paste in `cloudflare/worker.js`, and change `ALLOWED` to your Pages address.
+3. In the Worker's *Settings → Variables and Secrets*, add a secret `GEMINI_API_KEY` (free from Google AI Studio).
+4. In `index.html`, set `ARIA_API` to your Worker's URL.
 
 ## Files
 - `index.html`: the whole app (single file).
-- `api/chat.js`: serverless relay to the Portkey gateway, with a basic rate limit.
+- `cloudflare/worker.js`: Cloudflare Worker relay to Gemini, limited to this site, with a basic rate limit.
 - `demo-scripts.md`: demo walkthroughs for Alex and Alex 2.0.

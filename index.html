@@ -183,11 +183,12 @@ button:focus{outline:none}button:focus-visible,a:focus-visible,[tabindex]:focus-
  <nav id="tabs"><button class="on" data-t="home" onclick="tab('home')"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></span>Health</button><button data-t="chat" onclick="tab('chat')"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a7.5 7.5 0 0 1-10.9 6.7L4 20l1.4-4.3A7.5 7.5 0 1 1 20 12z"/></svg></span>Aria</button><button data-t="settings" onclick="tab('settings')"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></span>Settings</button></nav>
 </div>
 <script>
-/* Outside claude.ai: route Aria's AI calls to this site's own /api/chat (Portkey gateway). The API key stays on the server. */
+/* Outside claude.ai: route Aria's AI calls to a Cloudflare Worker relay (Google Gemini). The API key stays on the server. */
+const ARIA_API='https://aria-relay.az4111.workers.dev';
 if(!window.claude)window.claude={use:async function(){
- try{const h=await fetch('/api/chat',{method:'GET'});if(!h.ok)return null;const j=await h.json();if(!j.ready)return null}catch(e){return null}
+ try{const h=await fetch(ARIA_API,{method:'GET'});if(!h.ok)return null;const j=await h.json();if(!j.ready)return null}catch(e){return null}
  return{json:async function(messages){
-  const r=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:messages})});
+  const r=await fetch(ARIA_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:messages})});
   if(!r.ok)throw{code:'upstream_error'};
   const j=await r.json();if(!j||typeof j!=='object')throw{code:'invalid_json'};return j}}}};
 </script>
